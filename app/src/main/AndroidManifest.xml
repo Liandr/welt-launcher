@@ -1,0 +1,47 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.welt.launcher" android:versionCode="20" android:versionName="0.8.9">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="23" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="yftech.permission.btservice" />
+    <uses-permission android:name="yftech.permission.USE_CARINFO" />
+    <uses-permission android:name="yftech.permission.USE_CARCONTROL" />
+    <uses-permission android:name="yftech.permission.USE_CARSETUP" />
+    <uses-permission android:name="yftech.permission.USE_AIRCONDITION" />
+    <uses-permission android:name="com.yftech.persmission.CAR_READ_CONFIG_INFOR" />
+    <application android:name="com.welt.launcher.LauncherApp" android:label="@string/app_name" android:icon="@drawable/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:supportsRtl="false">
+        <!-- A change missing from configChanges makes Android recreate the home screen, and the navigation tab's virtual
+             display with it. uiMode: Open HeadUnit turns the system's car mode on and off with every phone session.
+             Only locale, fontScale, density and layoutDirection, changed by hand if ever, still recreate the screen. -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|uiMode|orientation|screenSize|smallestScreenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Bottom task of the navigation tab's Android 6 activity container: keeps its one virtual display. -->
+        <activity android:name=".ProjectionHoldActivity" android:exported="false" android:allowEmbedded="true"
+            android:taskAffinity="com.welt.launcher.projection" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection|density" />
+        <activity-alias android:name=".VoiceNavigationActivity" android:targetActivity=".MainActivity" android:exported="false" />
+        <service android:name=".LauncherService" android:exported="false" />
+        <service android:name=".vehicle.VoiceClimateReadService" android:exported="true" />
+        <service android:name=".vehicle.VoiceVehicleControlService" android:exported="true" />
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <receiver android:name=".ShortcutRemovalReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

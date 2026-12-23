@@ -1,0 +1,23 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#0B1018</item>
+        <item name="android:colorAccent">#71E2C3</item>
+        <item name="android:statusBarColor">#0B1018</item>
+        <item name="android:navigationBarColor">#0B1018</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- System dialogs of the second edition; the launcher picks one by the selected theme. -->
+    <style name="V2AlertDark" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#3DB8FF</item>
+        <item name="android:windowBackground">@drawable/v2_alert_dark</item>
+    </style>
+    <style name="V2AlertLight" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#0A78EA</item>
+        <item name="android:windowBackground">@drawable/v2_alert_light</item>
+    </style>
+</resources>
