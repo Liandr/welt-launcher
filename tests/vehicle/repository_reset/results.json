@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "test": "com.welt.launcher.vehicle.RangeEstimatorTest",
+      "result": "Range estimator: 108 assertions passed; no Android/device calls"
+    },
+    {
+      "test": "com.welt.launcher.vehicle.RepositoryResetTest",
+      "result": "Repository reset: 282 assertions passed; actual production repository, no device calls"
+    }
+  ],
+  "actualSources": [
+    "VehicleRepository.java",
+    "VehicleState.java",
+    "TelemetryCodec.java",
+    "RangeEstimator.java",
+    "TripStatistics.java",
+    "BatteryTemperatureHistory.java",
+    "MileageJournal.java"
+  ],
+  "sourceSha256": {
+    "VehicleRepository.java": "c39f146da0304cf2c581d4e315745b57122a3e9cd43282bc95be04de00e8d057",
+    "VehicleState.java": "47fa4d79d5b6f448852f868495eda6c3913bddb0ea5e8b180f7b2188c18c0e2d",
+    "TelemetryCodec.java": "d1e1381d82aaee40ed397de2bcc06190810804dde98df39306718a15d8254252",
+    "RangeEstimator.java": "1acd5f21d9568fd55f2573a39382c3519189841449d3e8d9b061b3623c9d31c0",
+    "TripStatistics.java": "c6a7f93e6ef4895c1d021c98373770decdbde6c7d6ac9ab1d0477e42d1b04efc",
+    "BatteryTemperatureHistory.java": "db854cb113e7ce44f8ad988af15c92db5d68a2ad45e43b7acd570726a4751b43",
+    "MileageJournal.java": "b213440167bcb106e4ba7bc16fe98a524dcca385d33124ca3c03bfacce8dbb8d"
+  },
+  "build": "C:\\Welt\\dump\\outputs\\welt-launcher-public\\tests\\vehicle\\repository_reset\\host-build-1x44n90b",
+  "deviceOperations": false
+}

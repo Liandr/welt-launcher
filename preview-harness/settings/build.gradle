@@ -1,0 +1,22 @@
+plugins { id 'java' }
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    testRuntimeOnly 'org.robolectric:robolectric:4.16'
+    testRuntimeOnly 'junit:junit:4.13.2'
+}
+
+configurations.testRuntimeClasspath.attributes {
+    attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named(TargetJvmEnvironment, 'android'))
+}
+
+tasks.register('exportClasspath') {
+    doLast {
+        file(providers.gradleProperty('classpathFile').get()).text =
+            configurations.testRuntimeClasspath.files.collect { it.absolutePath }.join('\n')
+    }
+}

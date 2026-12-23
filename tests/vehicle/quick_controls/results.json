@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "result": "VehicleControlsTest: 7183 checks passed; offline only",
+  "actualSource": "C:\\Welt\\dump\\outputs\\welt-launcher-public\\app\\src\\main\\java\\com\\welt\\launcher\\vehicle\\VehicleControls.java",
+  "sourceSha256": "ea313c8a82400e2125481a053481071edb4f900ffe80b1a0b3605c49d2235441",
+  "deviceOperations": false,
+  "build": "C:\\Welt\\dump\\outputs\\welt-launcher-public\\tests\\vehicle\\quick_controls\\host-build-1xzr9nr0"
+}
