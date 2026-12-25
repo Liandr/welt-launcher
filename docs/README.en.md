@@ -2,7 +2,7 @@
 
 [Русский](../README.md) · English · [简体中文](README.zh-CN.md) · [Screenshots](../README.md#скриншоты) · [Build guide](build.md) · [System installation (Russian)](install.md)
 
-Welt Launcher is an Android home screen for the CQ1301 head unit in the Weltmeister EX5. It runs on Android 6.0.1 and brings vehicle readings, media, navigation, and controls together on one screen. Version 3.6.9 offers Russian, English, and Simplified Chinese, with light and dark themes for portrait and landscape layouts.
+Welt Launcher is an Android home screen for the CQ1301 head unit in the Weltmeister EX5. It runs on Android 6.0.1 and brings vehicle readings, media, navigation, and controls together on one screen. Version 3.6.11 offers Russian, English, and Simplified Chinese, with light and dark themes for portrait and landscape layouts.
 
 The dashboard uses the factory EX5 artwork and selects the body color from the vehicle configuration. The tire and battery tabs load their corresponding images from the same head-unit firmware. [Prepare local artwork](build.md#штатные-изображения-weltmeister-ex5)
 
@@ -17,7 +17,7 @@ The dashboard uses the factory EX5 artwork and selects the body color from the v
 | **Controls** | Brightness, factory screensaver, Auto Hold, creep mode, hill descent control, door-handle extension, steering assistance mode, and ESP. Available controls depend on trim and vehicle state. |
 | **Comfort** | Exterior reversing sound and its remembered setting, maintaining rear defrost, and automatic rear defrost or front seat heating when the vehicle reaches READY. |
 
-The top of the dashboard shows time, speed, gear, drive mode, regenerative braking level, charge, and estimated range. Tap the battery reading to cycle through charge, health, and voltage. Hold the speed reading to see the trip maximum. Range can come from the factory estimate, a user multiplier, or a battery and consumption estimate using a separate 10, 50, or 100 km window. The **Data** button opens grouped live readings and shows which values come directly from the vehicle and which are estimates.
+The top of the dashboard shows time, speed, gear, drive mode, regenerative braking level, charge, and estimated range. A compatible WELT SystemUI hides its top-bar clock while the launcher shows its own clock. Tap the battery reading to cycle through charge, health, and voltage. Hold the speed reading to see the trip maximum. Range can come from the factory estimate, a user multiplier, or a battery and consumption estimate using a separate 10, 50, or 100 km window. The **Data** button opens grouped live readings and shows which values come directly from the vehicle and which are estimates.
 
 ## Media, navigation, and video
 

@@ -52,6 +52,7 @@ public final class DashboardView extends FrameLayout {
     private boolean wide;
     private Tab[] tabs;
     private boolean navigationStarted, navigationResumed;
+    private Runnable clockListener;
     private final ArrayList<Target> targets=new ArrayList<Target>();
     /** Shortcut slots: six in the first edition, DashboardV2.SHORTCUTS in the second, where some may be hidden. */
     private final Drawable[] appIcons;
@@ -349,6 +350,20 @@ public final class DashboardView extends FrameLayout {
         navigationStarted = started;
         if (navigation != null) navigation.setHostVisible(started && isNavigationSelected());
         if (video != null) video.setHostVisible(started && isVideoSelected());
+        reportClock();
+    }
+
+    /** Called when the launcher's own clock has come to the screen or left it; see {@link ClockOnScreen}. */
+    void setClockListener(Runnable listener) { clockListener = listener; }
+
+    /** True when this dashboard is laid out with its clock, whether or not it is on the screen now. */
+    boolean drawsClock() { return v2 != null && v2.drawsClock(); }
+
+    private void reportClock() {
+        // Blocks about to be laid out anew: their new arrangement is told then, not the old one now.
+        if (v2 == null || navigationStarted && layoutWidth <= 0) return;
+        boolean visible = navigationStarted && drawsClock() && (video == null || !video.isFullscreen());
+        if (ClockOnScreen.report(this, visible) && clockListener != null) clockListener.run();
     }
 
     public void setNavigationResumed(boolean resumed) {
@@ -467,6 +482,7 @@ public final class DashboardView extends FrameLayout {
                 video = new VideoPanel(getContext(), new VideoPanel.Host() {
                     @Override public void openVideoSettings() { actions.action("video-settings"); }
                     @Override public void rotateScreen() { actions.action("rotate-screen"); }
+                    @Override public void fullscreenChanged() { reportClock(); }
                 });
                 video.setSite(videoTitle, videoUrl);
                 LayoutParams params = new LayoutParams(1, 1, android.view.Gravity.TOP | android.view.Gravity.LEFT);
@@ -493,7 +509,7 @@ public final class DashboardView extends FrameLayout {
         layoutWidth=getWidth();layoutHeight=getHeight();layoutBottom=getPaddingBottom();
         scale=getWidth()/designWidth();h=(getHeight()-getPaddingBottom())/scale;
         if(targets.size()>0){for(Target target:targets)removeView(target.button);targets.clear();}
-        if(v2!=null){layoutV2();return;}
+        if(v2!=null){layoutV2();reportClock();return;}
         music=new RectF(28,20,1052,182);
         clock=new RectF(28,202,1052,363);
         battery=new RectF(28,383,524,685);trip=new RectF(544,383,1052,685);
@@ -762,6 +778,8 @@ public final class DashboardView extends FrameLayout {
         final Typeface regular=font("Roboto-Medium.ttf","sans-serif"),medium=font("Roboto-Medium.ttf","sans-serif-medium"),light=font("Roboto-Light.ttf","sans-serif-light");
         Typeface font(String file,String fallback){try{return Typeface.createFromAsset(getContext().getAssets(),"fonts/"+file);}catch(RuntimeException unavailable){return Typeface.create(fallback,Typeface.NORMAL);}}
         Canvas c;
+        /** Pixels of the screen in one unit of the layout. */
+        float pixels(){return scale;}
         Surface(Context context){super(context);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
         String[] quickControlActions(){return controlActions();}
         String quickControlName(String action){return controlName(action);}

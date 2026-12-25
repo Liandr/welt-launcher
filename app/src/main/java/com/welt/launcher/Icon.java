@@ -1,14 +1,17 @@
 package com.welt.launcher;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+
+import java.util.HashMap;
 
 /**
  * Two-tone icons of the second edition. Every icon is drawn on a 24-unit grid from up to three layers of one
  * colour: a soft tone that fills the body, a line with round caps, joins and corners, and a solid part for the
  * detail that matters (the play mark, the charge, the wheels).
- * Path data uses the SVG path syntax and is parsed once.
+ * Path data uses the SVG path syntax. An icon becomes a picture once for every size it is shown at.
  */
 enum Icon {
     // Tabs
@@ -290,8 +293,12 @@ enum Icon {
     /** Share of the colour's own opacity that the tone keeps. */
     static final float TONE = .22f;
 
+    /** Room around the 24-unit square for the soft edge of the lines, in pixels. */
+    private static final int MARGIN = 2;
+
     private final String line, solid, tone;
-    private Path linePath, solidPath, tonePath;
+    /** Ready pictures by their side in pixels. An icon has few sizes, so they are all kept. */
+    private final HashMap<Integer, Bitmap> pictures = new HashMap<Integer, Bitmap>();
 
     Icon(String line) { this(line, null, null); }
 
@@ -303,43 +310,69 @@ enum Icon {
         this.tone = tone;
     }
 
-    /** Draws the icon centred on (cx, cy) inside a square of the given size. */
+    /** Draws the icon centred on (cx, cy) inside a square of the given size. Main thread. */
     void draw(Canvas canvas, Paint paint, float cx, float cy, float size, int color) {
-        if (size <= 0) return;
-        if (line != null && linePath == null) linePath = parse(line);
-        if (solid != null && solidPath == null) solidPath = parse(solid);
-        if (tone != null && tonePath == null) {
-            tonePath = parse(BODY.equals(tone) ? line.substring(0, line.indexOf('Z') + 1) : tone);
-        }
-        // The line grows a little slower than the icon, so a 24 px and a 64 px icon look like one family.
-        float strokePx = 2.1f + Math.max(0, size - 24) * .05f;
-        float unit = size / 24f;
-        canvas.save();
-        canvas.translate(cx - size / 2, cy - size / 2);
-        canvas.scale(unit, unit);
+        draw(canvas, paint, cx, cy, size, color, 1);
+    }
+
+    /** @param pixels pixels of the screen in one unit of the canvas, when the caller has scaled the canvas */
+    void draw(Canvas canvas, Paint paint, float cx, float cy, float size, int color, float pixels) {
+        if (size <= 0 || pixels <= 0) return;
+        Bitmap picture = picture(size * pixels);
         paint.setShader(null);
-        paint.setStrokeWidth(strokePx / unit);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(color);
+        if (pixels != 1) {
+            canvas.save();
+            canvas.scale(1 / pixels, 1 / pixels);
+        }
+        canvas.drawBitmap(picture, Math.round(cx * pixels - picture.getWidth() / 2f),
+                Math.round(cy * pixels - picture.getHeight() / 2f), paint);
+        if (pixels != 1) canvas.restore();
+    }
+
+    /**
+     * The icon in the pixels of the screen, without a colour. It is drawn once for a size and then put onto
+     * whole pixels. A path must not go to the window itself: Android 6 first draws it in its own units, here
+     * 24 pixels wide, and stretches that, so every icon was blurred (seen on the head unit on 23.12.2026).
+     */
+    private Bitmap picture(float size) {
+        // The line grows a little slower than the icon, so a 24 px and a 64 px icon look like one family;
+        // a line under 2 px would look pale.
+        int stroke = Math.max(2, Math.round(2.1f + (size - 24) * .05f));
+        // Both even or both odd: then a line through the middle, as in the plus, covers whole pixels.
+        int side = stroke + 2 * Math.round((size - stroke) / 2);
+        Bitmap picture = pictures.get(side);
+        if (picture != null) return picture;
+        picture = Bitmap.createBitmap(side + MARGIN * 2, side + MARGIN * 2, Bitmap.Config.ALPHA_8);
+        picture.setDensity(Bitmap.DENSITY_NONE);
+        Canvas canvas = new Canvas(picture);
+        float unit = side / 24f;
+        canvas.translate(MARGIN, MARGIN);
+        canvas.scale(unit, unit);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setStrokeWidth(stroke / unit);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        if (tonePath != null) {
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(color & 0x00ffffff | Math.round((color >>> 24) * TONE) << 24);
-            canvas.drawPath(tonePath, paint);
+        paint.setStyle(Paint.Style.FILL);
+        if (tone != null) {
+            paint.setAlpha(Math.round(255 * TONE));
+            canvas.drawPath(parse(BODY.equals(tone) ? line.substring(0, line.indexOf('Z') + 1) : tone), paint);
+            paint.setAlpha(255);
         }
-        paint.setColor(color);
-        if (solidPath != null) {
-            paint.setStyle(Paint.Style.FILL);
-            canvas.drawPath(solidPath, paint);
+        if (solid != null) {
+            Path path = parse(solid);
+            canvas.drawPath(path, paint);
             // The same line rounds the corners of a solid part.
             paint.setStyle(Paint.Style.STROKE);
-            canvas.drawPath(solidPath, paint);
+            canvas.drawPath(path, paint);
         }
-        if (linePath != null) {
+        if (line != null) {
             paint.setStyle(Paint.Style.STROKE);
-            canvas.drawPath(linePath, paint);
+            canvas.drawPath(parse(line), paint);
         }
-        paint.setStyle(Paint.Style.FILL);
-        canvas.restore();
+        pictures.put(side, picture);
+        return picture;
     }
 
     /** Minimal SVG path reader: M L H V C Q A Z in absolute and relative form. */

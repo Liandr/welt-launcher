@@ -337,6 +337,9 @@ final class DashboardV2 {
     /** Units across the layout: 1080 in portrait, {@link #WIDE_WIDTH} in landscape. */
     float width() { return width; }
 
+    /** True when the header card with the clock is drawn, not the line or the column of instruments. */
+    boolean drawsClock() { return !hero.isEmpty() && strip.isEmpty() && !line; }
+
     /** True when the alert strip is replaced by the state button of the instrument line. */
     boolean instrumentLine() { return line; }
 
@@ -1873,7 +1876,7 @@ final class DashboardV2 {
         card(s, body, 24);
         float bodyHeight = body.height();
         tmp.set(body.left + 10, body.top + 12 * k, body.right - 10, body.top + bodyHeight * .64f);
-        topView.draw(s.c, tmp, car, t);
+        topView.draw(s.c, tmp, car, t, s.pixels());
         int count = openDoorCount(car);
         boolean allKnown = true;
         for (Boolean open : car.doorsOpen) if (open == null) allKnown = false;
@@ -2158,7 +2161,7 @@ final class DashboardV2 {
     }
 
     private static void icon(Surface s, Icon icon, float cx, float cy, float size, int color) {
-        icon.draw(s.c, s.p, cx, cy, size, color);
+        icon.draw(s.c, s.p, cx, cy, size, color, s.pixels());
     }
 
     /** The colour with a new opacity, for soft discs behind coloured icons. */

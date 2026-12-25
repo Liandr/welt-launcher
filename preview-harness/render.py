@@ -32,7 +32,7 @@ files = list((HERE / "src").rglob("*.java")) + [
     source / "QuickControlsState.java"]
 files.extend([source / "DashboardV2.java", source / "Theme.java", source / "DisplayClock.java", source / "LauncherEdition.java",
               source / "ShortcutArtworkCache.java", source / "TelemetryDetails.java",
-              source / "Icon.java", source / "CarTopView.java"])
+              source / "Icon.java", source / "CarTopView.java", source / "ClockOnScreen.java"])
 # The interface language and its table: the dashboard words every text through them.
 files.extend([source / "Lang.java", source / "Translations.java"])
 # Use generated R.java from the latest full build, avoiding a duplicate resource map.

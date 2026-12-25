@@ -19,8 +19,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 V2_PACKAGE = "com.welt.launcher.v2"
-V2_VERSION = "3.6.9"
-V2_VERSION_CODE = "68"
+V2_VERSION = "3.6.11"
+V2_VERSION_CODE = "70"
 EMBED_PERMISSION = "android.permission.MANAGE_ACTIVITY_STACKS"
 # Lets the player read the Android Auto receiver's media session (the phone's track); privileged installs only.
 MEDIA_SESSIONS_PERMISSION = "android.permission.MEDIA_CONTENT_CONTROL"
@@ -145,7 +145,7 @@ def build(tools: Path, check_api23: bool, variant: str = "v2") -> Path:
     ET.SubElement(home_filter, "action", {ANDROID + "name": "android.intent.action.MAIN"})
     for category in ("HOME", "DEFAULT"):
         ET.SubElement(home_filter, "category", {ANDROID + "name": "android.intent.category." + category})
-    # Other apps (Weltmeister Audio) read the interface language here and follow it.
+    # Weltmeister Audio reads the language here. WELT SystemUI reads whether the launcher shows its clock.
     ET.SubElement(application, "provider", {
         ANDROID + "name": "com.welt.launcher.LanguageProvider",
         ANDROID + "authorities": package + ".language",

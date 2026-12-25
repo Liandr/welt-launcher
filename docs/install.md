@@ -12,7 +12,7 @@
 
 ```powershell
 $serial = 'IP_ГУ:5555'
-$apk = 'C:\Downloads\WeltLauncher-3.6.9.apk'
+$apk = 'C:\Downloads\WeltLauncher-3.6.11.apk'
 adb connect $serial
 adb devices -l
 adb -s $serial shell getprop ro.product.model

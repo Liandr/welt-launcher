@@ -47,6 +47,8 @@ final class VideoPanel extends FrameLayout {
         void openVideoSettings();
         /** Turn the screen of the head unit to its other position. */
         void rotateScreen();
+        /** A full-screen video has covered the launcher or gone. */
+        void fullscreenChanged();
     }
 
     private static final String TAG = "WeltVideo";
@@ -495,7 +497,11 @@ final class VideoPanel extends FrameLayout {
         ((ViewGroup) content).addView(holder, whole);
         fullscreenHolder = holder;
         fullscreenDone = done;
+        host.fullscreenChanged();
     }
+
+    /** True while a video covers the whole launcher. */
+    boolean isFullscreen() { return fullscreenHolder != null; }
 
     private void leaveFullscreen() {
         FrameLayout holder = fullscreenHolder;
@@ -505,6 +511,7 @@ final class VideoPanel extends FrameLayout {
         fullscreenDone = null;
         if (holder.getParent() instanceof ViewGroup) ((ViewGroup) holder.getParent()).removeView(holder);
         holder.removeAllViews();
+        host.fullscreenChanged();
         if (done != null) done.onCustomViewHidden();
     }
 

@@ -8,6 +8,7 @@ final class VideoPanel extends FrameLayout {
     interface Host {
         void openVideoSettings();
         void rotateScreen();
+        void fullscreenChanged();
     }
 
     final Host host;
@@ -33,4 +34,6 @@ final class VideoPanel extends FrameLayout {
     void languageChanged() { }
     void leaveTab() { setHostVisible(false); }
     void destroy() { destroyed = true; }
+
+    boolean isFullscreen() { return false; }
 }

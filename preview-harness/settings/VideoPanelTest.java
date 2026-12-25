@@ -42,6 +42,7 @@ public class VideoPanelTest {
         VideoPanel panel = new VideoPanel(activity, new VideoPanel.Host() {
             @Override public void openVideoSettings() { settingsOpened++; }
             @Override public void rotateScreen() { turnsAsked++; }
+            @Override public void fullscreenChanged() { }
         });
         panel.setSite(title, url);
         activity.setContentView(panel);

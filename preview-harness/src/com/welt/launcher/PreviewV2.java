@@ -142,20 +142,56 @@ public final class PreviewV2 {
 
     /** True when an icon of the given colour is drawn around the centre of the area. */
     private static boolean iconAt(Canvas canvas, double centerX, double centerY, double minimum, int color) {
-        for (Canvas.PathRecord path : canvas.paths) {
-            if (path.color != color) continue;
-            if (Math.abs((path.left + path.right) / 2 - centerX) > 2 || Math.abs((path.top + path.bottom) / 2 - centerY) > 2) continue;
-            if (path.right - path.left >= minimum && path.bottom - path.top >= minimum) return true;
+        for (Canvas.BitmapRecord icon : canvas.bitmaps) {
+            if (icon.color != color) continue;
+            if (Math.abs((icon.left + icon.right) / 2 - centerX) > 2 || Math.abs((icon.top + icon.bottom) / 2 - centerY) > 2) continue;
+            if (icon.right - icon.left >= minimum && icon.bottom - icon.top >= minimum) return true;
         }
         return false;
     }
 
+    /** Android 6 blurs an enlarged path; the icons and the car from above are pictures that lie pixel on pixel. */
+    private static Canvas sharp(Canvas canvas) {
+        for (Canvas.PathRecord path : canvas.paths) {
+            check(path.scale < 1.001, "No shape is drawn small and enlarged: " + path.left + ", " + path.top + " x" + path.scale);
+        }
+        int icons = 0;
+        for (Canvas.BitmapRecord picture : canvas.bitmaps) {
+            if (picture.color != 0) icons++;
+            else if (picture.bitmap.density != 0) continue;
+            check(Math.abs(picture.left - Math.rint(picture.left)) < .01 && Math.abs(picture.top - Math.rint(picture.top)) < .01
+                            && Math.abs(picture.right - picture.left - picture.bitmap.getWidth()) < .01
+                            && Math.abs(picture.bottom - picture.top - picture.bitmap.getHeight()) < .01 && picture.bitmap.density == 0,
+                    "A drawn icon lies pixel on pixel: " + picture.left + ", " + picture.top + " to " + picture.right + ", " + picture.bottom);
+        }
+        check(icons > 0, "The screen has icons");
+        return canvas;
+    }
+
     private static Canvas draw(DashboardView view) throws Exception {
-        return uncut(drawSurface(view, new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_RGB)));
+        return uncut(view, drawSurface(view, new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_RGB)));
+    }
+
+    private static Canvas uncut(DashboardView view, Canvas canvas) throws Exception {
+        clockAgrees(view, canvas);
+        return uncut(canvas);
+    }
+
+    /** What the launcher tells the system bar about its clock is what it has drawn: see ClockOnScreen. */
+    private static void clockAgrees(DashboardView view, Canvas canvas) throws Exception {
+        java.lang.reflect.Field format = DashboardView.class.getDeclaredField("timeFormat");
+        java.lang.reflect.Field time = DashboardView.class.getDeclaredField("displayTimeMillis");
+        format.setAccessible(true);
+        time.setAccessible(true);
+        String clock = ((java.text.DateFormat) format.get(view)).format(new java.util.Date(time.getLong(view)));
+        boolean drawn = canvas.texts.stream().anyMatch(record -> record.text.equals(clock));
+        check(drawn == view.drawsClock(), "The launcher " + (drawn ? "draws its clock but does not tell so: "
+                : "tells of a clock it has not drawn: ") + clock);
     }
 
     /** Only the two "in progress" captions may end with an ellipsis; anything else is a label that did not fit. */
     private static Canvas uncut(Canvas canvas) {
+        sharp(canvas);
         // The fit run finds cut texts itself, in every drawing, and knows the texts written with an ellipsis.
         if (LanguageFit.ON) return canvas;
         for (Canvas.TextRecord text : canvas.texts) {
@@ -684,7 +720,7 @@ public final class PreviewV2 {
                         && "YouTube".equals(panel.title),
                 "Opening the tab starts the browser with the chosen site");
         BufferedImage image = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-        Canvas video = uncut(drawSurface(view, image));
+        Canvas video = uncut(view, drawSurface(view, image));
         javax.imageio.ImageIO.write(image, "png",
                 new java.io.File(System.getProperty("preview.videoTab", "build/preview-video-tab.png")));
         check(contains(video, "Скорость") && contains(video, "Заряд") && contains(video, "Запас хода")
@@ -850,7 +886,7 @@ public final class PreviewV2 {
     /** Draws the dashboard, keeps the picture in a file and checks that no label is cut. */
     private static Canvas picture(DashboardView view, String file) throws Exception {
         BufferedImage image = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_RGB);
-        Canvas canvas = uncut(drawSurface(view, image));
+        Canvas canvas = uncut(view, drawSurface(view, image));
         check(canvas.overflow.isEmpty(), "No text outside the picture: " + canvas.overflow);
         javax.imageio.ImageIO.write(image, "png", new java.io.File(file));
         return canvas;
@@ -1320,7 +1356,7 @@ public final class PreviewV2 {
                     car.speedLimitKmh = limit;
                     view.setVehicle(car);
                     BufferedImage image = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_RGB);
-                    Canvas canvas = uncut(drawSurface(view, image));
+                    Canvas canvas = uncut(view, drawSurface(view, image));
                     String scene = (maximum ? "maximum, " : "") + (alert ? "alert, " : "") + kmh + " km/h, limit " + limit
                             + ", " + view.getWidth() + "x" + view.getHeight();
                     check(canvas.overflow.isEmpty(), "No text outside the picture: " + scene + " " + canvas.overflow);
@@ -1379,7 +1415,7 @@ public final class PreviewV2 {
         moving.trip = trip.snapshot();
         view.setVehicle(moving);
         BufferedImage image = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_ARGB);
-        Canvas canvas = uncut(drawSurface(view, image));
+        Canvas canvas = uncut(view, drawSurface(view, image));
 
         View speed = target(view, "speed"), status = target(view, "state"), range = target(view, "range-settings");
         inBounds(view, speed, "speed");
@@ -1414,7 +1450,7 @@ public final class PreviewV2 {
             moving.speedLimitKmh = limit;
             view.setVehicle(moving);
             BufferedImage limitImage = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_ARGB);
-            Canvas limited = uncut(drawSurface(view, limitImage));
+            Canvas limited = uncut(view, drawSurface(view, limitImage));
             Canvas.TextRecord limitLabel = renderedText(limited, "Лимит"), limitNumber = renderedText(limited, String.valueOf(limit));
             Canvas.TextRecord limitValue = renderedText(limited, "120 км/ч"), limitCaption = renderedText(limited, "Скорость");
             check(inside(limitLabel, speed) && inside(limitNumber, speed) && inside(limitValue, speed) && inside(limitCaption, speed)
@@ -1542,7 +1578,7 @@ public final class PreviewV2 {
 
     private static void checkSpeedReadings(DashboardView view, SpeedHistory.Window shown, String scene) throws Exception {
         BufferedImage image = new BufferedImage(view.getWidth(), view.getHeight(), BufferedImage.TYPE_INT_ARGB);
-        Canvas canvas = uncut(drawSurface(view, image));
+        Canvas canvas = uncut(view, drawSurface(view, image));
         check(canvas.overflow.isEmpty(), "No text outside the picture: " + scene + " " + canvas.overflow);
         check(!contains(canvas, "Средний расход") && !contains(canvas, "Мгновенный расход"), "No reading of the consumption: " + scene);
         int known = 0;
@@ -2564,7 +2600,7 @@ public final class PreviewV2 {
         }
         tab(view, selected);
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Canvas canvas = uncut(drawSurface(view, image));
+        Canvas canvas = uncut(view, drawSurface(view, image));
         ImageIO.write(image, "png", new File(args[0]));
         turned(view, state, args[0], width, height);
         for (String overflow : canvas.overflow) System.out.println("OVERFLOW " + overflow);

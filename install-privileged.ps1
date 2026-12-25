@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 $targetArgs = @('-s', $Serial)
 $packageName = 'com.welt.launcher.v2'
 $apkBaseName = 'WeltLauncherV2'
-$defaultApk = 'dist\WeltLauncher-3.6.9.apk'
+$defaultApk = 'dist\WeltLauncher-3.6.11.apk'
 if (-not $PSBoundParameters.ContainsKey('ApkPath')) {
     $ApkPath = Join-Path $PSScriptRoot $defaultApk
 }

@@ -1,5 +1,6 @@
 package com.welt.launcher;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -10,6 +11,9 @@ import android.graphics.Shader;
 
 import com.welt.launcher.vehicle.VehicleState;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Top view of the car for the second edition: doors swing on their forward hinges, the sunroof panel
  * slides aft, and lit lamps throw beams. Drawn in a 236 x 400 box with the bonnet at the top.
@@ -18,11 +22,16 @@ import com.welt.launcher.vehicle.VehicleState;
 final class CarTopView {
     /** The body is drawn around x = 110; the box is wider so that an open door stays inside it. */
     private static final float WIDTH = 236, HEIGHT = 400, CENTER = 110, SHIFT = (WIDTH - 220) / 2, DOOR_ANGLE = 44;
+    /** Units around the box: the high beams reach a little above it. */
+    private static final float MARGIN = 8;
     private static final float[] DOOR_TOP = {158, 158, 240, 240}, DOOR_LENGTH = {80, 80, 68, 68};
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path body = new Path(), shape = new Path();
     private final RectF rect = new RectF();
+    /** The ready picture and everything it was drawn from. */
+    private Bitmap picture;
+    private List<Object> shown;
     private Theme shaderTheme;
     private Shader bodyFill, roofFill, glassFill, lowBeam, highBeam, ground;
     private int bodyEdge, detail, wheel, lampOff, lampOn, rearOff, rearOn, opening;
@@ -72,14 +81,37 @@ final class CarTopView {
         opening = light ? 0xff1a2430 : 0xff05090f;
     }
 
-    void draw(Canvas canvas, RectF bounds, VehicleState car, Theme t) {
-        if (bounds.width() <= 0 || bounds.height() <= 0) return;
-        prepare(t);
-        float scale = Math.min(bounds.width() / WIDTH, bounds.height() / HEIGHT);
+    /**
+     * The car is drawn into a picture in the pixels of the screen, and again only when something shown on it
+     * changes: Android 6 blurs a path that is drawn into a scaled window, see {@link Icon}.
+     *
+     * @param pixels pixels of the screen in one unit of the canvas
+     */
+    void draw(Canvas canvas, RectF bounds, VehicleState car, Theme t, float pixels) {
+        if (bounds.width() <= 0 || bounds.height() <= 0 || pixels <= 0) return;
+        float scale = Math.min(bounds.width() / WIDTH, bounds.height() / HEIGHT) * pixels;
+        List<Object> look = Arrays.<Object>asList(t, scale, car.lowBeamOn, car.highBeamOn, car.positionLightsOn,
+                car.doorsOpen[0], car.doorsOpen[1], car.doorsOpen[2], car.doorsOpen[3], car.sunroofRaw,
+                car.equipment != null && car.equipment.hasSunroof);
+        if (!look.equals(shown)) {
+            picture = Bitmap.createBitmap((int) Math.ceil((WIDTH + 2 * MARGIN) * scale),
+                    (int) Math.ceil((HEIGHT + 2 * MARGIN) * scale), Bitmap.Config.ARGB_8888);
+            picture.setDensity(Bitmap.DENSITY_NONE);
+            Canvas inside = new Canvas(picture);
+            inside.scale(scale, scale);
+            inside.translate(MARGIN + SHIFT, MARGIN);
+            paint(inside, car, t);
+            shown = look;
+        }
         canvas.save();
-        canvas.translate(bounds.centerX() - WIDTH * scale / 2, bounds.centerY() - HEIGHT * scale / 2);
-        canvas.scale(scale, scale);
-        canvas.translate(SHIFT, 0);
+        canvas.scale(1 / pixels, 1 / pixels);
+        canvas.drawBitmap(picture, Math.round(bounds.centerX() * pixels - picture.getWidth() / 2f),
+                Math.round(bounds.centerY() * pixels - picture.getHeight() / 2f), null);
+        canvas.restore();
+    }
+
+    private void paint(Canvas canvas, VehicleState car, Theme t) {
+        prepare(t);
         paint.setShader(null);
 
         // Soft shadow on the ground keeps the body readable on both themes.
@@ -142,7 +174,6 @@ final class CarTopView {
         lamps(canvas, low || high, high, position);
 
         for (int i = 0; i < 4; i++) door(canvas, i, car.doorsOpen[i], t);
-        canvas.restore();
     }
 
     private void glass(Canvas canvas, VehicleState car) {

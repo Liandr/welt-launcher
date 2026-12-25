@@ -85,10 +85,12 @@ def main():
                      "-d", classes, HERE / "RussianTexts.java", HERE / "SettingsMenuTest.java", HERE / "OpenHeadUnitSessionTest.java",
                      HERE / "OpenHeadUnitPanelTest.java", HERE / "NavigationDisplayTest.java",
                      HERE / "BluetoothClockClientTest.java", HERE / "PhoneClockSyncTest.java",
-                     HERE / "VideoPanelTest.java", HERE / "LanguageTest.java"])
+                     HERE / "VideoPanelTest.java", HERE / "LanguageTest.java",
+                     HERE / "ClockOnScreenTest.java"])
     repository = ["-Drobolectric.dependency.repo.url=" + (Path.home() / ".m2/repository").as_uri()] if args.offline else []
     tests = args.only or ["SettingsMenuTest", "OpenHeadUnitSessionTest", "OpenHeadUnitPanelTest", "NavigationDisplayTest",
-                          "BluetoothClockClientTest", "PhoneClockSyncTest", "VideoPanelTest", "LanguageTest"]
+                          "BluetoothClockClientTest", "PhoneClockSyncTest", "VideoPanelTest", "LanguageTest",
+                          "ClockOnScreenTest"]
     run_java(java, ["-Djava.awt.headless=true", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
                     "-Dstderr.encoding=UTF-8", "-Dsettings.dist=" + str(DIST),
                     "-Dsettings.windows=" + str(ROOT / "build/preview-language"),

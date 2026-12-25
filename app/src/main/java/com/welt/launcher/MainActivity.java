@@ -144,6 +144,11 @@ public final class MainActivity extends Activity implements LauncherService.Obse
         screenRotation = new ScreenRotation(this);
         dashboard = new DashboardView(this, this, preferences);
         if (LauncherEdition.isV2(this)) {
+            dashboard.setClockListener(new Runnable() {
+                @Override public void run() {
+                    getContentResolver().notifyChange(LanguageProvider.clockUri(MainActivity.this), null);
+                }
+            });
             V2Dialogs.applyTheme();
             applyWindowTheme();
             applyNavigationPreferences();
